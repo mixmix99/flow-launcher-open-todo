@@ -6,7 +6,7 @@ param(
     [ValidateSet('Debug', 'Release')]
     [string]$Configuration = 'Release',
 
-    # Date version yy.M.d[.n]; empty uses the date of today (see the csproj).
+    # Date version yy.Mdd.N (for example 26.1202.0); empty uses today with N = 0 (see the csproj).
     [string]$Version = '',
 
     # Stops a running Flow Launcher before publishing, so the local install can overwrite the plugin.

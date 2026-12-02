@@ -1,6 +1,7 @@
 {
+    "$schema": "https://www.flowlauncher.com/schemas/plugin.schema.json",
     "ID": "C0F1604A-8C72-4945-9EF4-5E8196E153EA",
-    "ActionKeyword": "todo",
+    "ActionKeywords": [ "todo" ],
     "Name": "OpenTodo",
     "Description": "Add todos with OpenTodo's quick-add syntax, list, search, complete and edit them",
     "Author": "mixmix99",
