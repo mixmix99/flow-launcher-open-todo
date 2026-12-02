@@ -1,0 +1,56 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "build",
+      "command": "pwsh",
+      "type": "shell",
+      "args": ["-NoProfile", "-File", "Scripts/Build.ps1", "-Configuration", "Debug"],
+      "problemMatcher": "$msCompile",
+      "group": { "kind": "build", "isDefault": true }
+    },
+    {
+      "label": "test",
+      "command": "dotnet",
+      "type": "shell",
+      "args": ["test", "OpenTodo.sln"],
+      "problemMatcher": "$msCompile",
+      "group": { "kind": "test", "isDefault": true }
+    },
+    {
+      "label": "publish-and-install",
+      "detail": "Stops Flow Launcher, publishes Debug and copies it to %APPDATA%\\FlowLauncher\\Plugins\\OpenTodo",
+      "command": "pwsh",
+      "type": "shell",
+      "args": ["-NoProfile", "-File", "Scripts/Publish.ps1", "-Configuration", "Debug", "-StopFlow"],
+      "problemMatcher": "$msCompile",
+      "group": "build"
+    },
+    {
+      "label": "run-flow-launcher",
+      "type": "process",
+      "command": "pwsh",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "$base = Join-Path $env:LOCALAPPDATA 'FlowLauncher'; $latest = Get-ChildItem -Path $base -Filter 'app-*' -Directory | Sort-Object { [version]($_.Name -replace '^app-','') } -Descending | Select-Object -First 1; if (-not $latest) { throw 'No Flow Launcher app-* folder found' }; Start-Process -FilePath (Join-Path $latest.FullName 'Flow.Launcher.exe')"
+      ],
+      "problemMatcher": [],
+      "presentation": { "reveal": "silent" }
+    },
+    {
+      "label": "publish-and-run-launcher",
+      "dependsOrder": "sequence",
+      "dependsOn": ["publish-and-install", "run-flow-launcher"],
+      "problemMatcher": []
+    },
+    {
+      "label": "release (push current-release tag)",
+      "detail": "Moves the tag current-release to HEAD and pushes it; GitHub Actions builds and publishes the release",
+      "command": "pwsh",
+      "type": "shell",
+      "args": ["-NoProfile", "-Command", "git tag -f current-release; git push -f origin current-release"],
+      "problemMatcher": []
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+    "ID": "C0F1604A-8C72-4945-9EF4-5E8196E153EA",
+    "ActionKeyword": "todo",
+    "Name": "OpenTodo",
+    "Description": "Add todos with OpenTodo's quick-add syntax, list, search, complete and edit them",
+    "Author": "Frederic Beckmann",
+    "Version": "0.0.0",
+    "Language": "csharp",
+    "Website": "https://github.com/mixmix99/flow-launcher-open-todo",
+    "IcoPath": "Images\\icon.png",
+    "ExecuteFileName": "Flow.Launcher.Plugin.OpenTodo.dll"
+}

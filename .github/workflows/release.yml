@@ -1,0 +1,115 @@
+# OpenTodo Flow Launcher plugin release
+#
+# Triggers:
+# - push of the tag `current-release` (git tag -f current-release && git push -f origin current-release):
+#   builds, tests and publishes a GitHub release `v<version>` with Flow.Launcher.Plugin.OpenTodo.zip.
+# - workflow_dispatch: the same build on the chosen ref. Without `publish` it is a dry run that uploads the zip as a
+#   workflow artifact only.
+#
+# Version: yy.M.d of today (Europe/Berlin) without leading zeros, plus .1, .2, ... for further releases on the same day
+# (Scripts/Get-ReleaseVersion.ps1). The tag must be `v<version>`: Flow's plugin manifest updater reads /releases/latest and
+# only accepts download URLs whose tag consists of letters, digits and dots (a tag like `release/v...` is rejected).
+# The release is a normal "latest" release, so the manifest updater (every 3 hours) picks it up once the plugin is listed.
+
+name: Release
+
+on:
+  push:
+    tags:
+      - current-release
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Create the GitHub release (off = dry run, zip as workflow artifact)
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    env:
+      PLUGIN_NAME: Flow.Launcher.Plugin.OpenTodo
+      PACKAGE_PATH: Flow.Launcher.Plugin.OpenTodo/bin/Flow.Launcher.Plugin.OpenTodo.zip
+      GH_TOKEN: ${{ github.token }}
+      PUBLISH: ${{ github.event_name == 'push' || inputs.publish }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Work out the version
+        run: |
+          $version = ./Scripts/Get-ReleaseVersion.ps1 -GitHubEnv
+          Write-Host "Release version: $version (tag v$version), commit $(git rev-parse --short HEAD)"
+
+      - name: Build
+        run: ./Scripts/Build.ps1 -Configuration Release -Version $env:VERSION
+
+      - name: Test
+        run: dotnet test OpenTodo.sln -c Release --no-build
+
+      - name: Publish
+        run: ./Scripts/Publish.ps1 -Configuration Release -Version $env:VERSION
+
+      - name: Check the published DLL version
+        run: |
+          $dll = "$env:PLUGIN_NAME/bin/Release/win-x64/publish/$env:PLUGIN_NAME.dll"
+          $fileVersion = (Get-Item $dll).VersionInfo.FileVersion
+          Write-Host "DLL file version: $fileVersion"
+          if (-not $fileVersion.StartsWith($env:VERSION)) { throw "DLL version $fileVersion does not match $env:VERSION" }
+
+      - name: Package
+        run: ./Scripts/Package.ps1 -Configuration Release -Version $env:VERSION
+
+      - name: Check the package
+        run: |
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          $zip = [System.IO.Compression.ZipFile]::OpenRead((Resolve-Path $env:PACKAGE_PATH))
+          try {
+            $names = $zip.Entries.FullName
+            foreach ($required in @('plugin.json', "$env:PLUGIN_NAME.dll", 'Images/icon.png')) {
+              if ($names -notcontains $required -and $names -notcontains $required.Replace('/', '\')) { throw "Missing in package: $required" }
+            }
+            $entry = $zip.GetEntry('plugin.json')
+            $reader = New-Object System.IO.StreamReader($entry.Open())
+            $manifest = $reader.ReadToEnd() | ConvertFrom-Json
+            $reader.Dispose()
+            if ($manifest.Version -ne $env:VERSION) { throw "plugin.json version $($manifest.Version) does not match $env:VERSION" }
+            Write-Host "Package OK: $($names.Count) files, plugin.json version $($manifest.Version)"
+          } finally { $zip.Dispose() }
+
+      - name: Create GitHub release
+        if: env.PUBLISH == 'true'
+        run: |
+          $tag = "v$env:VERSION"
+          gh release create $tag $env:PACKAGE_PATH `
+            --target (git rev-parse HEAD) `
+            --title "OpenTodo Flow Plugin $tag" `
+            --generate-notes `
+            --latest
+          if ($LASTEXITCODE -ne 0) { throw "gh release create failed with exit code $LASTEXITCODE" }
+          Write-Host "Released ${tag}: https://github.com/$env:GITHUB_REPOSITORY/releases/download/$tag/$env:PLUGIN_NAME.zip"
+
+      - name: Upload package (dry run)
+        if: env.PUBLISH != 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.PLUGIN_NAME }}-${{ env.VERSION }}
+          path: ${{ env.PACKAGE_PATH }}

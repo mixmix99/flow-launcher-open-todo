@@ -1,0 +1,116 @@
+<UserControl
+    x:Class="Flow.Launcher.Plugin.OpenTodo.View.SettingsView"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:viewModel="clr-namespace:Flow.Launcher.Plugin.OpenTodo.ViewModel"
+    d:DataContext="{d:DesignInstance viewModel:SettingsViewModel}"
+    d:DesignHeight="560"
+    d:DesignWidth="800"
+    LostFocus="OnLostFocus"
+    Unloaded="OnUnloaded"
+    mc:Ignorable="d">
+
+    <!--
+        Input controls carry no own Style: an explicit style replaces the implicit styles of Flow's theme, which made the
+        boxes white in dark mode. Only margins and sizes are set here.
+    -->
+    <UserControl.Resources>
+        <Style x:Key="Label" TargetType="TextBlock">
+            <Setter Property="Margin" Value="0,0,16,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="FontSize" Value="14" />
+        </Style>
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="Margin" Value="12,0,0,0" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Opacity" Value="0.7" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="70,14,20,14">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Grid.Column="0" Style="{StaticResource Label}" Text="Server URL" />
+        <TextBox Grid.Row="0" Grid.Column="1" Margin="0,4"
+                 ToolTip="The address of your OpenTodo server, for example https://todo.example.com"
+                 Text="{Binding Settings.ServerUrl, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+        <TextBlock Grid.Row="1" Grid.Column="0" Style="{StaticResource Label}" Text="API token" />
+        <PasswordBox Grid.Row="1" Grid.Column="1" Margin="0,4"
+                     ToolTip="OpenTodo → Settings → Integrations → API tokens → New token (scope: full). Stored encrypted for your Windows user."
+                     Loaded="OnApiTokenLoaded"
+                     PasswordChanged="OnApiTokenChanged" />
+
+        <StackPanel Grid.Row="2" Grid.Column="1" Margin="0,4,0,12" Orientation="Horizontal">
+            <Button Click="OnTestConnectionClick" Content="Test connection" />
+            <TextBlock Style="{StaticResource Hint}" Opacity="1" Text="{Binding ConnectionStatus}" />
+        </StackPanel>
+
+        <TextBlock Grid.Row="3" Grid.Column="0" Style="{StaticResource Label}" Text="Quick-add languages" />
+        <StackPanel Grid.Row="3" Grid.Column="1" Margin="0,4" Orientation="Horizontal">
+            <TextBox Width="160"
+                     ToolTip="Comma-separated language codes the line is read in, for example: de, en. The server also uses your account's language unless it is set to 'system'."
+                     Text="{Binding Settings.QuickAddLanguages, Mode=TwoWay}" />
+            <TextBlock Style="{StaticResource Hint}" Text="{Binding LanguagesHint}" />
+        </StackPanel>
+
+        <TextBlock Grid.Row="4" Grid.Column="0" Style="{StaticResource Label}" Text="List without search" />
+        <ComboBox Grid.Row="4" Grid.Column="1" Width="220" Margin="0,4" HorizontalAlignment="Left"
+                  DisplayMemberPath="Name"
+                  ItemsSource="{Binding TaskViews}"
+                  SelectedValue="{Binding Settings.DefaultView, Mode=TwoWay}"
+                  SelectedValuePath="Value" />
+
+        <TextBlock Grid.Row="5" Grid.Column="0" Style="{StaticResource Label}" Text="Finished tasks" />
+        <StackPanel Grid.Row="5" Grid.Column="1" Margin="0,4" Orientation="Horizontal">
+            <CheckBox VerticalAlignment="Center" Content="Show in the list, finished within the last" IsChecked="{Binding Settings.IncludeCompleted, Mode=TwoWay}" />
+            <TextBox Width="60" Margin="8,0" VerticalAlignment="Center" Text="{Binding Settings.CompletedDays, Mode=TwoWay}" />
+            <TextBlock VerticalAlignment="Center" Text="days" />
+        </StackPanel>
+
+        <CheckBox Grid.Row="6" Grid.Column="1" Margin="0,4"
+                  Content="Include finished tasks in the search"
+                  IsChecked="{Binding Settings.SearchCompleted, Mode=TwoWay}" />
+
+        <CheckBox Grid.Row="7" Grid.Column="1" Margin="0,4"
+                  Content="Keep Flow open after adding or changing a task"
+                  IsChecked="{Binding Settings.KeepOpenAfterAction, Mode=TwoWay}" />
+
+        <TextBlock Grid.Row="8" Grid.Column="0" Style="{StaticResource Label}" Text="Maximum rows" />
+        <TextBox Grid.Row="8" Grid.Column="1" Width="80" Margin="0,4" HorizontalAlignment="Left"
+                 Text="{Binding Settings.MaxResults, Mode=TwoWay}" />
+
+        <TextBlock Grid.Row="9" Grid.Column="0" Style="{StaticResource Label}" Text="Reload tasks after (s)" />
+        <TextBox Grid.Row="9" Grid.Column="1" Width="80" Margin="0,4" HorizontalAlignment="Left"
+                 ToolTip="The task list is kept in memory this long; an older list is still shown at once while a fresh one loads."
+                 Text="{Binding Settings.CacheSeconds, Mode=TwoWay}" />
+
+        <TextBlock Grid.Row="10" Grid.Column="0" Style="{StaticResource Label}" Text="Preview delay (ms)" />
+        <TextBox Grid.Row="10" Grid.Column="1" Width="80" Margin="0,4" HorizontalAlignment="Left"
+                 ToolTip="How long to wait after the last keystroke before the line is sent to OpenTodo's parser (limit: 60 per minute)."
+                 Text="{Binding Settings.DebounceMs, Mode=TwoWay}" />
+
+        <TextBlock Grid.Row="11" Grid.Column="1" Margin="0,12,0,0" Opacity="0.7" TextWrapping="Wrap"
+                   Text="Enter on a task completes it, Ctrl+Enter opens it in the browser, Shift+Enter shows reschedule, priority, edit, move and trash." />
+    </Grid>
+</UserControl>

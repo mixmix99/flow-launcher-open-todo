@@ -1,0 +1,49 @@
+---
+name: release-plugin
+description: Releasing the OpenTodo Flow plugin - date versions (yy.M.d[.N]), the current-release tag that starts the GitHub workflow, what the workflow checks and publishes, a dry run, installing a release by URL, and the later Flow plugin store (PluginsManifest) listing with its constraints on tags and versions. Use when asked to release, publish, bump or check the version, change the release or build workflow, or list the plugin in the Flow store.
+---
+
+# Release (OpenTodo plugin)
+
+Details and reasons: [docs/release.md](../../../docs/release.md). This is the short recipe.
+
+## Start a release
+
+Only when the user asks. Everything must be committed and pushed to `main` first.
+
+```powershell
+git tag -f current-release
+git push -f origin current-release
+```
+
+The same is available as the VS Code task `release (push current-release tag)`. `.github/workflows/release.yml` (windows-latest) then does the rest:
+
+1. Version: `Scripts/Get-ReleaseVersion.ps1` gives `yy.M.d` in German time, for example `26.12.2`. If the tag `v26.12.2` exists, it uses `26.12.2.1`, `.2` and so on.
+2. Build, test, then `Scripts/Publish.ps1 -Configuration Release -Version $VERSION`. It checks that the DLL has that version.
+3. `Scripts/Package.ps1 -Version $VERSION`: writes the version into the published `plugin.json` and zips it to `Flow.Launcher.Plugin.OpenTodo.zip`. It checks that the zip has `plugin.json`, the DLL and `Images/icon.png`.
+4. `gh release create v$VERSION ... --generate-notes --latest`.
+
+Dry run: run the workflow by hand (`workflow_dispatch`) with `publish = false`. It builds and uploads the zip as a workflow artifact, with no release.
+
+```powershell
+gh workflow run release.yml -f publish=false
+gh run watch
+```
+
+Install a release in Flow (until the plugin is in the store):
+
+```text
+pm install https://github.com/mixmix99/flow-launcher-open-todo/releases/latest/download/Flow.Launcher.Plugin.OpenTodo.zip
+```
+
+## Rules that must not be broken
+
+- **Versions without leading zeros** (`26.12.2`, never `26.12.02`). Flow compares versions as semver and falls back to string comparison, so leading zeros break update detection.
+- **Release tags are `v<version>`, with no slash.** The store's updater takes the version from `/releases/latest` and only accepts download URLs matching `releases/download/<[A-Za-z0-9.]+>/<file>.zip`, so `release/v...` would be rejected.
+- `plugin.json` in the repo keeps `"Version": "0.0.0"`. The real version is written only into the package.
+- Local builds take today's date as the version (csproj default). The csproj derives a 4-part `AssemblyVersion`; keep it (see `local-run-and-test`).
+- `build.yml` runs on pull requests and pushes to `main`. GitHub-hosted runners are free for this public repo, so no self-hosted runner is needed.
+
+## Flow plugin store (later, when the user says everything works)
+
+A one-time PR to `Flow-Launcher/Flow.Launcher.PluginsManifest` adds `plugins/OpenTodo-C0F1604A-8C72-4945-9EF4-5E8196E153EA.json`. The JSON template is in `docs/release.md`. After that the manifest's updater picks up every new GitHub release every 3 hours, and users get updates automatically. Ask before opening that PR: it is public and outward-facing.

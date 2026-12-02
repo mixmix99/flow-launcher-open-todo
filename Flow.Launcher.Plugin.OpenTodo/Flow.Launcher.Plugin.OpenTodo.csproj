@@ -1,0 +1,62 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0-windows</TargetFramework>
+    <AssemblyName>Flow.Launcher.Plugin.OpenTodo</AssemblyName>
+    <PackageId>Flow.Launcher.Plugin.OpenTodo</PackageId>
+    <RootNamespace>Flow.Launcher.Plugin.OpenTodo</RootNamespace>
+    <Authors>Frederic Beckmann</Authors>
+    <PackageProjectUrl>https://github.com/mixmix99/flow-launcher-open-todo</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/mixmix99/flow-launcher-open-todo</RepositoryUrl>
+    <PackageTags>flow-launcher flow-plugin opentodo</PackageTags>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <UseWPF>true</UseWPF>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+
+    <!-- Date version yy.M.d (no leading zeros, valid semver for Flow's update check). CI passes -p:Version=... -->
+    <Version Condition="'$(Version)' == '' Or '$(Version)' == '1.0.0'">$([System.DateTime]::Now.ToString('yy.M.d'))</Version>
+    <InformationalVersion>$(Version)</InformationalVersion>
+  </PropertyGroup>
+
+  <!--
+    Assembly and file version always get 4 parts (26.12.2 -> 26.12.2.0). WPF writes the assembly version into the XAML resource URI
+    ("V26.12.2") and reads a missing 4th part back as 65535, so with a 3-part version the settings panel cannot be loaded.
+  -->
+  <PropertyGroup>
+    <AssemblyVersion>$([System.Version]::Parse('$(Version)').Major).$([System.Version]::Parse('$(Version)').Minor).$([System.Version]::Parse('$(Version)').Build).$([System.Math]::Max(0, $([System.Version]::Parse('$(Version)').Revision)))</AssemblyVersion>
+    <FileVersion>$(AssemblyVersion)</FileVersion>
+  </PropertyGroup>
+
+  <PropertyGroup Condition="'$(Configuration)'=='Release'">
+    <DebugSymbols>false</DebugSymbols>
+    <DebugType>None</DebugType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Flow.Launcher.Plugin" Version="5.1.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Flow.Launcher.Plugin.OpenTodo.Tests" />
+    <!-- WPF projects leave System.Net.Http out of the implicit usings. -->
+    <Using Include="System.Net.Http" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="plugin.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+    <Content Include="Images\*.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <!-- Local dev only: copy the publish output into the Flow Launcher plugin folder (skipped in CI). -->
+  <Target Name="PostPublish" AfterTargets="Publish" Condition="'$(CI)' != 'true'">
+    <Exec Command="if not exist &quot;$(AppData)\FlowLauncher\Plugins\OpenTodo&quot; mkdir &quot;$(AppData)\FlowLauncher\Plugins\OpenTodo&quot;" />
+    <Exec Command="xcopy /Y /S /I &quot;$(PublishDir)*.*&quot; &quot;$(AppData)\FlowLauncher\Plugins\OpenTodo&quot;" ContinueOnError="WarnAndContinue" />
+  </Target>
+
+</Project>
