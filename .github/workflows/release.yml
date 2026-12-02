@@ -6,8 +6,8 @@
 # - workflow_dispatch: the same build on the chosen ref. Without `publish` it is a dry run that uploads the zip as a
 #   workflow artifact only.
 #
-# Version: yy.M.d of today (Europe/Berlin) without leading zeros, plus .1, .2, ... for further releases on the same day
-# (Scripts/Get-ReleaseVersion.ps1). The tag must be `v<version>`: Flow's plugin manifest updater reads /releases/latest and
+# Version: yy.Mdd.N of today (Europe/Berlin), for example 26.1202.0; N counts further releases on the same day
+# (Scripts/Get-ReleaseVersion.ps1). It must stay a valid 3-part semantic version for Flow's update check. The tag must be `v<version>`: Flow's plugin manifest updater reads /releases/latest and
 # only accepts download URLs whose tag consists of letters, digits and dots (a tag like `release/v...` is rejected).
 # The release is a normal "latest" release, so the manifest updater (every 3 hours) picks it up once the plugin is listed.
 

@@ -15,14 +15,14 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
 
-    <!-- Date version yy.M.d (no leading zeros, valid semver for Flow's update check). CI passes -p:Version=... -->
-    <Version Condition="'$(Version)' == '' Or '$(Version)' == '1.0.0'">$([System.DateTime]::Now.ToString('yy.M.d'))</Version>
+    <!-- Date version yy.Mdd.N (26.1202.0 = 2 Dec 2026, first release of the day): valid semver for Flow's update check. CI passes -p:Version=... -->
+    <Version Condition="'$(Version)' == '' Or '$(Version)' == '1.0.0'">$([System.DateTime]::Now.ToString('yy.Mdd')).0</Version>
     <InformationalVersion>$(Version)</InformationalVersion>
   </PropertyGroup>
 
   <!--
-    Assembly and file version always get 4 parts (26.12.2 -> 26.12.2.0). WPF writes the assembly version into the XAML resource URI
-    ("V26.12.2") and reads a missing 4th part back as 65535, so with a 3-part version the settings panel cannot be loaded.
+    Assembly and file version always get 4 parts (26.1202.0 -> 26.1202.0.0). WPF writes the assembly version into the XAML resource URI
+    ("V26.1202.0") and reads a missing 4th part back as 65535, so with a 3-part version the settings panel cannot be loaded.
   -->
   <PropertyGroup>
     <AssemblyVersion>$([System.Version]::Parse('$(Version)').Major).$([System.Version]::Parse('$(Version)').Minor).$([System.Version]::Parse('$(Version)').Build).$([System.Math]::Max(0, $([System.Version]::Parse('$(Version)').Revision)))</AssemblyVersion>

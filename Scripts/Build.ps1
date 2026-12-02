@@ -4,7 +4,7 @@ param(
     [ValidateSet('Debug', 'Release')]
     [string]$Configuration = 'Debug',
 
-    # Date version yy.M.d[.n]; empty uses the date of today (see the csproj).
+    # Date version yy.Mdd.N (for example 26.1202.0); empty uses today with N = 0 (see the csproj).
     [string]$Version = '',
 
     [switch]$Clean
