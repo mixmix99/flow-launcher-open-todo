@@ -37,7 +37,7 @@ Open a pull request to [Flow-Launcher/Flow.Launcher.PluginsManifest](https://git
   "ID": "C0F1604A-8C72-4945-9EF4-5E8196E153EA",
   "Name": "OpenTodo",
   "Description": "Add todos with OpenTodo's quick-add syntax, list, search, complete and edit them",
-  "Author": "Frederic Beckmann",
+  "Author": "mixmix99",
   "Version": "<current version>",
   "Language": "csharp",
   "Website": "https://github.com/mixmix99/flow-launcher-open-todo",

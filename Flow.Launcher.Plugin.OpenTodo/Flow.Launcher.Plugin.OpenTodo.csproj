@@ -5,7 +5,7 @@
     <AssemblyName>Flow.Launcher.Plugin.OpenTodo</AssemblyName>
     <PackageId>Flow.Launcher.Plugin.OpenTodo</PackageId>
     <RootNamespace>Flow.Launcher.Plugin.OpenTodo</RootNamespace>
-    <Authors>Frederic Beckmann</Authors>
+    <Authors>mixmix99</Authors>
     <PackageProjectUrl>https://github.com/mixmix99/flow-launcher-open-todo</PackageProjectUrl>
     <RepositoryUrl>https://github.com/mixmix99/flow-launcher-open-todo</RepositoryUrl>
     <PackageTags>flow-launcher flow-plugin opentodo</PackageTags>

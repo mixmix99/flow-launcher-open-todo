@@ -68,6 +68,8 @@ The plugin is not in the Flow plugin store yet. Until it is, install a release b
 pm install https://github.com/mixmix99/flow-launcher-open-todo/releases/latest/download/Flow.Launcher.Plugin.OpenTodo.zip
 ```
 
+Flow's confirmation dialog then says "Flow.Launcher.Plugin.OpenTodo by Unknown Author". Flow shows that for every install from a URL, because it takes the name from the file name and does not read the plugin's details before downloading. After the install, the plugin list shows the real name and author.
+
 Once it is listed in the store, `pm install OpenTodo` works and Flow updates it automatically.
 
 ## How it works
