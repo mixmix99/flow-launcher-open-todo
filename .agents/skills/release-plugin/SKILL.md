@@ -36,7 +36,11 @@ Install a release in Flow (until the plugin is in the store):
 pm install https://github.com/mixmix99/flow-launcher-open-todo/releases/latest/download/Flow.Launcher.Plugin.OpenTodo.zip
 ```
 
+The install dialog then shows "Flow.Launcher.Plugin.OpenTodo by Unknown Author". That is hard-coded in Flow (`PluginsManager.InstallFromWeb`): the name comes from the zip file name and the author is always "Unknown Author" for URL installs. `plugin.json` cannot change it. After the install and in the store, the `plugin.json` / manifest author (`mixmix99`) is shown.
+
 ## Rules that must not be broken
+
+- **Author is `mixmix99`** (the GitHub user name) in `plugin.json`, the csproj and the store manifest. Never the owner's full name.
 
 - **Versions without leading zeros** (`26.12.2`, never `26.12.02`). Flow compares versions as semver and falls back to string comparison, so leading zeros break update detection.
 - **Release tags are `v<version>`, with no slash.** The store's updater takes the version from `/releases/latest` and only accepts download URLs matching `releases/download/<[A-Za-z0-9.]+>/<file>.zip`, so `release/v...` would be rejected.

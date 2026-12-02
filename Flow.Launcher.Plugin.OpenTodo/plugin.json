@@ -3,7 +3,7 @@
     "ActionKeyword": "todo",
     "Name": "OpenTodo",
     "Description": "Add todos with OpenTodo's quick-add syntax, list, search, complete and edit them",
-    "Author": "Frederic Beckmann",
+    "Author": "mixmix99",
     "Version": "0.0.0",
     "Language": "csharp",
     "Website": "https://github.com/mixmix99/flow-launcher-open-todo",
