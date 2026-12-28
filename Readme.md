@@ -62,15 +62,21 @@ The token is stored encrypted with Windows DPAPI for your Windows user.
 
 ## Install
 
-The plugin is not in the Flow plugin store yet. Until it is, install a release by URL from the Flow search bar:
+The plugin is in Flow's plugin store. Type this into the Flow search bar:
+
+```
+pm install OpenTodo
+```
+
+You can also find it in Flow under **Settings → Plugin Store**. Flow offers new versions from there.
+
+To install the newest release directly from GitHub, for example because the store does not have it yet:
 
 ```
 pm install https://github.com/mixmix99/flow-launcher-open-todo/releases/latest/download/Flow.Launcher.Plugin.OpenTodo.zip
 ```
 
-Flow's confirmation dialog then says "Flow.Launcher.Plugin.OpenTodo by Unknown Author". Flow shows that for every install from a URL, because it takes the name from the file name and does not read the plugin's details before downloading. After the install, the plugin list shows the real name and author.
-
-Once it is listed in the store, `pm install OpenTodo` works and Flow updates it automatically.
+Flow's confirmation dialog then says "by Unknown Author", as for every install from a URL. After the install, the plugin list shows the real name and author.
 
 ## How it works
 
