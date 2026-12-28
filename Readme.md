@@ -110,3 +110,8 @@ Scripts/                  build, publish, package, release version
 ## Release
 
 See [docs/release.md](docs/release.md). In short: `git tag -f current-release && git push -f origin current-release`.
+
+## License
+
+Free to use for everyone, privately and at work. Selling it, or publishing copies, modified versions or forks, is not allowed. See [LICENSE](LICENSE).
+The included libraries keep their own licenses, see [THIRD-PARTY-NOTICES.txt](THIRD-PARTY-NOTICES.txt).

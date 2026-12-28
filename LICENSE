@@ -1,0 +1,28 @@
+Free Use License
+
+Copyright (c) 2026 mixmix99
+
+"The software" means the source code, the compiled plugin and the documentation in this repository.
+
+You may, free of charge:
+
+- install and use the software for any purpose, privately and at work, on any number of computers,
+- read the source code and build it yourself for your own use,
+- share a link to this repository or its releases.
+
+You may not, without written permission from the copyright holder:
+
+- sell, rent or license the software, or offer it as part of a paid product or service,
+- publish or distribute copies of the software,
+- publish or distribute modified versions of it, or start a separate project based on it (a fork).
+
+Allowed in any case:
+
+- creating a fork on GitHub, as GitHub's terms of service permit, to propose a change to this repository. By proposing a change you allow the copyright holder to use, modify and distribute it as part of the software under any license,
+- listing the software in Flow Launcher's plugin store, and downloading it from there.
+
+Parts from other projects keep their own licenses, see THIRD-PARTY-NOTICES.txt.
+
+All other rights are reserved. These permissions end if you break the terms above.
+
+The software is provided "as is", without warranty of any kind, express or implied. As far as the law allows, the copyright holder is not liable for any damage or other claim arising from the software or its use.
